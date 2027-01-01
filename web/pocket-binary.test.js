@@ -456,12 +456,34 @@ async function test_from_played_time() {
     console.log('Running test_from_played_time...');
     const parser = new PocketBinary();
     
-    // Test valid systems
+    // Test valid systems, including the maximum playtime (0x03FFFFFF)
     for (let sys = 0; sys <= 8; sys++) {
-        const val = 100 + parser.getPlayOffset(sys);
-        const resolvedSys = parser.fromPlayedTime(val);
-        if (resolvedSys !== sys) {
-            console.log(`❌ Expected system ${sys}, got ${resolvedSys}`);
+        for (const played of [0, 100, 0x03FFFFFF]) {
+            const val = played + parser.getPlayOffset(sys);
+            const resolvedSys = parser.fromPlayedTime(val);
+            if (resolvedSys !== sys) {
+                console.log(`❌ Expected system ${sys} for played=${played}, got ${resolvedSys}`);
+                return false;
+            }
+        }
+    }
+
+    // Max playtime values roundtrip through playtimes serialization
+    const maxEntries = [];
+    for (let sys = 0; sys <= 8; sys++) {
+        maxEntries.push({
+            name: "",
+            sig: 0x2000 + sys,
+            added: 0x65ea32e5 + sys,
+            played: 0x03FFFFFF,
+            system: sys
+        });
+    }
+    const reparsedMax = parser.parsePlaytimesBin(parser.serializePlaytimes(maxEntries));
+    for (let sys = 0; sys <= 8; sys++) {
+        const entry = reparsedMax.playtimes[sys];
+        if (entry.played !== 0x03FFFFFF || entry.system !== sys) {
+            console.log(`❌ Max playtime roundtrip mismatch at system ${sys}: got played=${entry.played}, system=${entry.system}`);
             return false;
         }
     }
