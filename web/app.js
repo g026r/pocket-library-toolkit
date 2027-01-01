@@ -22,9 +22,9 @@ class PocketLibraryApp {
         this.ui = {
             uploadSection: document.getElementById('uploadSection'),
             fileUploadArea: document.getElementById('fileUploadArea'),
-            listBinInput: document.getElementById('listBinInput'),
-            playtimesBinInput: document.getElementById('playtimesBinInput'),
-            thumbsBinInput: document.getElementById('thumbsBinInput'),
+            // listBinInput: document.getElementById('listBinInput'),
+            // playtimesBinInput: document.getElementById('playtimesBinInput'),
+            // thumbsBinInput: document.getElementById('thumbsBinInput'),
             uploadStatus: document.getElementById('uploadStatus'),
             validationErrors: document.getElementById('validationErrors'),
             libraryContainer: document.getElementById('libraryContainer'),
@@ -54,20 +54,20 @@ class PocketLibraryApp {
      * Initialize all event listeners
      */
     initEventListeners() {
-        if (this.ui.listBinInput) {
-            this.ui.listBinInput.addEventListener('change', (e) => this.handleFileInput(e, 'list'));
-        }
-        if (this.ui.playtimesBinInput) {
-            this.ui.playtimesBinInput.addEventListener('change', (e) => this.handleFileInput(e, 'playtimes'));
-        }
-        if (this.ui.thumbsBinInput) {
-            this.ui.thumbsBinInput.addEventListener('change', (e) => {
-                const files = e.target.files;
-                for (let i = 0; i < files.length; i++) {
-                    this.readThumbsFile(files[i], files[i].name);
-                }
-            });
-        }
+        // if (this.ui.listBinInput) {
+        //     this.ui.listBinInput.addEventListener('change', (e) => this.handleFileInput(e, 'list'));
+        // }
+        // if (this.ui.playtimesBinInput) {
+        //     this.ui.playtimesBinInput.addEventListener('change', (e) => this.handleFileInput(e, 'playtimes'));
+        // }
+        // if (this.ui.thumbsBinInput) {
+        //     this.ui.thumbsBinInput.addEventListener('change', (e) => {
+        //         const files = e.target.files;
+        //         for (let i = 0; i < files.length; i++) {
+        //             this.readThumbsFile(files[i], files[i].name);
+        //         }
+        //     });
+        // }
         if (this.ui.loadOtherFilesBtn) {
             this.ui.loadOtherFilesBtn.addEventListener('click', () => this.resetToUploadState());
         }
@@ -168,9 +168,9 @@ class PocketLibraryApp {
         this.filteredEntries = [];
         this.thumbnails = {};
         this.selectedSystem = null;
-        this.ui.listBinInput.value = '';
-        this.ui.playtimesBinInput.value = '';
-        if (this.ui.thumbsBinInput) this.ui.thumbsBinInput.value = '';
+        // this.ui.listBinInput.value = '';
+        // this.ui.playtimesBinInput.value = '';
+        // if (this.ui.thumbsBinInput) this.ui.thumbsBinInput.value = '';
         this.ui.searchInput.value = '';
         this.ui.uploadSection.style.display = 'block';
         this.ui.libraryContainer.style.display = 'none';
