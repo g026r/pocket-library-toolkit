@@ -2,13 +2,11 @@
 
 <img width="1357" height="1285" alt="Screenshot 2026-11-06 at 15 07 00" src="https://github.com/user-attachments/assets/c4b5a0ae-ce2a-4564-aa84-b84f8b2b15d7" />
 
-A lightweight client-side web application for editing Analogue Pocket library entry names &  playtimes in `list.bin` and `playtimes.bin` files.
+A lightweight client-side web application for editing Analogue Pocket library entry names, playtimes, and date added in `list.bin` and `playtimes.bin` files.
 
-Supports drag-and-drop of individual files or of the `System` directory.
+Just drag & drop your System directory to run.
 
 Does not support editing of thumbnails. Maybe sometime in the future.
-
-NB: if you load  `list.bin` and `playtimes.bin` _before_ loading the *_thumbs.bin files, the edit GUI will automatically initialize. If you want to load *_thumbs.bin files, either load them first or drag & drop the entire `System` directory.
 
 ## Running Locally
 
@@ -16,8 +14,12 @@ To run the web application locally simply download the web directory & double-cl
 
 ## Running Automated Tests
 
-A Node.js test script is included to validate file parsing, sorting, and roundtrip serialization against the sample files in `testdata`:
+Node.js test scripts are included to validate file parsing, sorting, date handling, UI wiring, and roundtrip serialization against the sample files in `testdata`:
 
 ```bash
 node web/pocket-binary.test.js
+node web/pocket-thumbnail.test.js
+node web/app.test.js
 ```
+
+Run them with a non-UTC `TZ` (e.g. `TZ=America/New_York`) to confirm date handling is timezone-independent; CI runs them this way.

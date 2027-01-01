@@ -269,6 +269,66 @@ class PocketBinary {
     }
 
     /**
+     * Format a Date Added value (Unix epoch seconds) as UTC "YYYY-MM-DD HH:mm:ss".
+     * @param {number} seconds - Unix epoch seconds (uint32)
+     * @returns {string} - Formatted UTC date and time
+     */
+    formatDateAdded(seconds) {
+        const date = new Date(Number(seconds) * 1000);
+        const pad = (n, width = 2) => String(n).padStart(width, '0');
+        return `${pad(date.getUTCFullYear(), 4)}-${pad(date.getUTCMonth() + 1)}-${pad(date.getUTCDate())} ` +
+            `${pad(date.getUTCHours())}:${pad(date.getUTCMinutes())}:${pad(date.getUTCSeconds())}`;
+    }
+
+    /**
+     * Parse a Date Added string in UTC "YYYY-MM-DD HH:mm:ss" (or "YYYY-MM-DD HH:mm", seconds default 00).
+     * @param {string} text - Date/time string entered by the user
+     * @returns {Object} - { ok: true, seconds } or { ok: false, error }
+     */
+    parseDateAdded(text) {
+        const value = String(text ?? '').trim();
+        if (value === '') {
+            return { ok: false, error: 'Date added cannot be empty' };
+        }
+
+        const match = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})(?::(\d{2}))?$/.exec(value);
+        if (!match) {
+            return { ok: false, error: 'Date added must be in the format YYYY-MM-DD HH:mm:ss' };
+        }
+
+        const year = Number(match[1]);
+        const month = Number(match[2]);
+        const day = Number(match[3]);
+        const hour = Number(match[4]);
+        const minute = Number(match[5]);
+        const second = match[6] === undefined ? 0 : Number(match[6]);
+
+        // Date.UTC maps years 0-99 to 1900-1999, so the UTC component comparison below
+        // (including the year) is what rejects such four-digit years.
+        const ms = Date.UTC(year, month - 1, day, hour, minute, second);
+        const date = new Date(ms);
+        if (!Number.isFinite(ms) ||
+            date.getUTCFullYear() !== year ||
+            date.getUTCMonth() + 1 !== month ||
+            date.getUTCDate() !== day ||
+            date.getUTCHours() !== hour ||
+            date.getUTCMinutes() !== minute ||
+            date.getUTCSeconds() !== second) {
+            return { ok: false, error: `Invalid date: ${value}` };
+        }
+
+        const seconds = Math.floor(ms / 1000);
+        if (seconds < 0) {
+            return { ok: false, error: 'Date added cannot be before 1970-01-01 00:00:00 UTC' };
+        }
+        if (seconds > 0xFFFFFFFF) {
+            return { ok: false, error: 'Date added cannot be after 2106-02-07 06:28:15 UTC' };
+        }
+
+        return { ok: true, seconds };
+    }
+
+    /**
      * System badge color mapping
      * @param {number} system - System ID (0-8)
      * @returns {string} - CSS color class

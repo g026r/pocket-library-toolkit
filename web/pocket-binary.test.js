@@ -507,6 +507,132 @@ async function test_ascii_title_validation() {
 }
 
 /**
+ * Date Added formatting (UTC "YYYY-MM-DD HH:mm:ss")
+ */
+async function test_date_format() {
+    console.log('Running test_date_format...');
+    const parser = new PocketBinary();
+
+    const cases = [
+        [0, '1970-01-01 00:00:00'],
+        [0x65ea32e5, '2024-03-07 21:34:29'], // first entry in testdata/valid playtimes.bin
+        [0x80000000, '2038-01-19 03:14:08'], // beyond signed 32-bit range
+        [0xFFFFFFFF, '2106-02-07 06:28:15'],
+    ];
+
+    for (const [seconds, expected] of cases) {
+        const actual = parser.formatDateAdded(seconds);
+        if (actual !== expected) {
+            console.log(`❌ formatDateAdded(${seconds}) expected "${expected}", got "${actual}"`);
+            return false;
+        }
+    }
+
+    console.log('✅ Date Added formatting passed');
+    return true;
+}
+
+/**
+ * Date Added parsing: valid UTC inputs
+ */
+async function test_date_parse_valid() {
+    console.log('Running test_date_parse_valid...');
+    const parser = new PocketBinary();
+
+    const cases = [
+        ['2024-03-07 21:34:29', 0x65ea32e5],
+        ['2024-03-07 21:34', 0x65ea32c8], // seconds default to 00 (0x65ea32e5 minus 29 s)
+        ['1970-01-01 00:00:00', 0],
+        ['2106-02-07 06:28:15', 0xFFFFFFFF],
+        ['2024-02-29 12:00:00', Date.UTC(2024, 1, 29, 12, 0, 0) / 1000], // leap day
+    ];
+
+    for (const [text, expected] of cases) {
+        const result = parser.parseDateAdded(text);
+        if (!result.ok || result.seconds !== expected) {
+            console.log(`❌ parseDateAdded("${text}") expected ${expected}, got ${JSON.stringify(result)}`);
+            return false;
+        }
+    }
+
+    console.log('✅ Valid Date Added parsing passed');
+    return true;
+}
+
+/**
+ * Date Added parsing: rejected inputs
+ */
+async function test_date_parse_reject() {
+    console.log('Running test_date_parse_reject...');
+    const parser = new PocketBinary();
+
+    const invalidInputs = [
+        '1969-12-31 23:59:59', // before epoch
+        '2106-02-07 06:28:16', // beyond uint32 max
+        '2024-02-30 00:00:00', // nonexistent date
+        '2023-02-29 12:00:00', // non-leap year
+        '0070-01-01 00:00:00', // four-digit year below 100 (Date.UTC maps to 1900+)
+        '0099-12-31 23:59',
+        '2024-03-07 24:00:00', // invalid hour
+        '2024-03-07 21:60:00', // invalid minute
+        '2024-03-07 21:34:60', // invalid second
+        '2024-3-7 21:34',      // single-digit fields
+        '2024/03/07 21:34',    // slash separators
+        '2024-03-07 21:34 PM', // AM/PM
+        '2024-03-07 21:34:00 extra', // trailing junk
+        '2024-03-07',          // missing time
+        '',                    // empty
+    ];
+
+    for (const text of invalidInputs) {
+        const result = parser.parseDateAdded(text);
+        if (result.ok) {
+            console.log(`❌ Expected "${text}" to be rejected, got ${JSON.stringify(result)}`);
+            return false;
+        }
+    }
+
+    console.log('✅ Invalid Date Added inputs rejected');
+    return true;
+}
+
+/**
+ * Date Added roundtrip through formatting and playtimes serialization
+ */
+async function test_added_serialization_roundtrip() {
+    console.log('Running test_added_serialization_roundtrip...');
+    const parser = new PocketBinary();
+
+    // format -> parse roundtrip for edge values
+    for (const seconds of [0, 1, 0x65ea32e5, 0x80000000, 0xFFFFFFFE, 0xFFFFFFFF]) {
+        const formatted = parser.formatDateAdded(seconds);
+        const parsed = parser.parseDateAdded(formatted);
+        if (!parsed.ok || parsed.seconds !== seconds) {
+            console.log(`❌ Roundtrip failed for ${seconds} via "${formatted}": ${JSON.stringify(parsed)}`);
+            return false;
+        }
+    }
+
+    // serialize edited added values and verify they are written as uint32 LE
+    const entries = [
+        { name: 'A', sig: 1, added: 0, played: 1, system: 0 },
+        { name: 'B', sig: 2, added: 0x80000000, played: 2, system: 0 },
+        { name: 'C', sig: 3, added: 0xFFFFFFFF, played: 3, system: 0 },
+    ];
+    const serialized = parser.serializePlaytimes(entries);
+    const reparsed = parser.parsePlaytimesBin(serialized);
+    for (let i = 0; i < entries.length; i++) {
+        if (reparsed.playtimes[i].added !== entries[i].added) {
+            console.log(`❌ Serialized added mismatch at index ${i}: expected ${entries[i].added}, got ${reparsed.playtimes[i].added}`);
+            return false;
+        }
+    }
+
+    console.log('✅ Date Added formatting/parse and serialization roundtrip passed');
+    return true;
+}
+
+/**
  * Run all tests
  */
 async function runTests() {
@@ -526,6 +652,10 @@ async function runTests() {
         { name: 'test_library_reloading', func: test_library_reloading },
         { name: 'test_from_played_time', func: test_from_played_time },
         { name: 'test_ascii_title_validation', func: test_ascii_title_validation },
+        { name: 'test_date_format', func: test_date_format },
+        { name: 'test_date_parse_valid', func: test_date_parse_valid },
+        { name: 'test_date_parse_reject', func: test_date_parse_reject },
+        { name: 'test_added_serialization_roundtrip', func: test_added_serialization_roundtrip },
     ];
     
     let passed = 0;

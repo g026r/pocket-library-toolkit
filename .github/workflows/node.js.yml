@@ -30,7 +30,16 @@ jobs:
         node-version: ${{ matrix.node-version }}
     - name: Test Binary Parsing
       working-directory: ./web
+      env:
+        TZ: America/New_York
       run: node pocket-binary.test.js
     - name: Test Thumbnail Parsing
       working-directory: ./web
+      env:
+        TZ: America/New_York
       run: node pocket-thumbnail.test.js
+    - name: Test Web App Logic
+      working-directory: ./web
+      env:
+        TZ: America/New_York
+      run: node app.test.js
