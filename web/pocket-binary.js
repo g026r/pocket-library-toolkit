@@ -234,10 +234,12 @@ class PocketBinary {
      * @returns {number} - System ID (0-8)
      */
     fromPlayedTime(playedAndSystem) {
-        // Extract system by checking which system offset matches
+        // Extract system by checking which system offset matches.
+        // Playtime for a system runs from 0 through 0x03FFFFFF inclusive, so the
+        // maximum stored value for a system is offset + 0x03FFFFFF.
         for (let system = 8; system >= 0; system--) {
             const offset = system * 0x04000000;
-            if (playedAndSystem >= offset && playedAndSystem < offset + 0x03FFFFFF) {
+            if (playedAndSystem >= offset && playedAndSystem <= offset + 0x03FFFFFF) {
                 return system;
             }
         }
