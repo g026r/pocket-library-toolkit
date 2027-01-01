@@ -40,6 +40,7 @@ class PocketLibraryApp {
             editModal: document.getElementById('editModal'),
             editGameName: document.getElementById('editGameName'),
             editPlaytime: document.getElementById('editPlaytime'),
+            editDateAdded: document.getElementById('editDateAdded'),
             closeModal: document.getElementById('closeModal'),
             cancelEdit: document.getElementById('cancelEdit'),
             saveEdit: document.getElementById('saveEdit')
@@ -132,6 +133,23 @@ class PocketLibraryApp {
                 }
             });
         }
+        if (this.ui.editDateAdded) {
+            this.ui.editDateAdded.addEventListener('keyup', (e) => {
+                if (e.key === 'Enter') {
+                    this.saveEntryEdit();
+                } else if (e.key === 'Escape') {
+                    this.closeEditModal();
+                }
+            });
+            this.ui.editDateAdded.addEventListener('input', () => {
+                const result = this.binaryParser.parseDateAdded(this.ui.editDateAdded.value);
+                if (!result.ok) {
+                    this.ui.editDateAdded.classList.add('error-input');
+                } else {
+                    this.ui.editDateAdded.classList.remove('error-input');
+                }
+            });
+        }
         if (this.ui.editModal) {
             this.ui.editModal.addEventListener('click', (e) => {
                 if (e.target === this.ui.editModal) {
@@ -157,7 +175,8 @@ class PocketLibraryApp {
         this.ui.uploadSection.style.display = 'block';
         this.ui.libraryContainer.style.display = 'none';
         this.ui.exportSection.style.display = 'none';
-        this.showStatus('Ready to load System directory or list.bin, playtimes.bin, and thumbs.bin files');
+        // this.showStatus('Ready to load System directory or list.bin, playtimes.bin, and thumbs.bin files');
+        this.showStatus('Drag & drop the System directory here');
     }
 
     /**
@@ -583,10 +602,6 @@ class PocketLibraryApp {
         systemBadge.style.backgroundColor = this.getSystemColor(entry.system);
         systemCell.appendChild(systemBadge);
         
-        // Signature cell
-        const sigCell = document.createElement('td');
-        sigCell.textContent = `0x${entry.sig.toString(16).padStart(8, '0')}`;
-        
         // CRC32 cell
         const crc32Cell = document.createElement('td');
         crc32Cell.textContent = `0x${entry.crc32.toString(16).padStart(8, '0')}`;
@@ -594,6 +609,10 @@ class PocketLibraryApp {
         // Playtime cell
         const playtimeCell = document.createElement('td');
         playtimeCell.textContent = this.binaryParser.formatPlayTime(entry.played);
+        
+        // Date Added cell
+        const dateCell = document.createElement('td');
+        dateCell.textContent = this.binaryParser.formatDateAdded(entry.added);
         
         // Action cell
         const actionCell = document.createElement('td');
@@ -606,9 +625,9 @@ class PocketLibraryApp {
         row.appendChild(thumbCell);
         row.appendChild(nameCell);
         row.appendChild(systemCell);
-        row.appendChild(sigCell);
         row.appendChild(crc32Cell);
         row.appendChild(playtimeCell);
+        row.appendChild(dateCell);
         row.appendChild(actionCell);
         
         return row;
@@ -632,8 +651,10 @@ class PocketLibraryApp {
         this.selectedEntry = entry;
         this.ui.editGameName.value = entry.name;
         this.ui.editPlaytime.value = entry.played;
+        this.ui.editDateAdded.value = this.binaryParser.formatDateAdded(entry.added);
         this.ui.editGameName.classList.remove('error-input');
         this.ui.editPlaytime.classList.remove('error-input');
+        this.ui.editDateAdded.classList.remove('error-input');
         this.ui.editModal.classList.add('show');
         this.ui.editGameName.focus();
         this.ui.editGameName.select();
@@ -647,8 +668,10 @@ class PocketLibraryApp {
         this.selectedEntry = null;
         this.ui.editGameName.value = '';
         this.ui.editPlaytime.value = '';
+        this.ui.editDateAdded.value = '';
         this.ui.editGameName.classList.remove('error-input');
         this.ui.editPlaytime.classList.remove('error-input');
+        this.ui.editDateAdded.classList.remove('error-input');
     }
 
     /**
@@ -680,9 +703,18 @@ class PocketLibraryApp {
         }
         this.ui.editPlaytime.classList.remove('error-input');
         
-        // Update entry name, playtime, and modified flag
+        const dateResult = this.binaryParser.parseDateAdded(this.ui.editDateAdded.value);
+        if (!dateResult.ok) {
+            this.ui.editDateAdded.classList.add('error-input');
+            this.showError(dateResult.error);
+            return;
+        }
+        this.ui.editDateAdded.classList.remove('error-input');
+        
+        // Update entry name, playtime, date added, and modified flag
         this.selectedEntry.name = newName;
         this.selectedEntry.played = newPlaytime;
+        this.selectedEntry.added = dateResult.seconds;
         this.selectedEntry.modified = true;
         
         // Re-sort entries according to models.EntrySort / AC.6
@@ -695,7 +727,7 @@ class PocketLibraryApp {
         this.closeEditModal();
         
         // Show status message
-        this.showStatus('Entry and playtime updated and library re-sorted. Click export buttons to download updated files.');
+        this.showStatus('Entry, playtime and date added updated and library re-sorted. Click export buttons to download updated files.');
     }
 
     /**
@@ -784,12 +816,20 @@ class PocketLibraryApp {
      */
     init() {
         console.log('Pocket Library Toolkit initialized with Thumbnails');
-        this.showStatus('Ready to load System directory or list.bin, playtimes.bin, and thumbs.bin files');
+        // this.showStatus('Ready to load System directory or list.bin, playtimes.bin, and thumbs.bin files');
+        this.showStatus('Drag & drop the System directory here');
     }
 }
 
 // Initialize application when DOM is loaded
-document.addEventListener('DOMContentLoaded', () => {
-    const app = new PocketLibraryApp();
-    app.init();
-});
+if (typeof document !== 'undefined') {
+    document.addEventListener('DOMContentLoaded', () => {
+        const app = new PocketLibraryApp();
+        app.init();
+    });
+}
+
+// Export for Node.js testing
+if (typeof module !== 'undefined') {
+    module.exports = { PocketLibraryApp };
+}
