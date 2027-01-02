@@ -6,7 +6,9 @@ A lightweight client-side web application for editing Analogue Pocket library en
 
 Just drag & drop your System directory to run.
 
-Does not support editing of thumbnails. Maybe sometime in the future.
+Does not support editing of thumbnails or deleting entries. Maybe sometime in the future.
+
+Does not support adding entries & is unlikely to ever support it. So don't ask.
 
 ## Running Locally
 
@@ -22,4 +24,4 @@ node web/pocket-thumbnail.test.js
 node web/app.test.js
 ```
 
-Run them with a non-UTC `TZ` (e.g. `TZ=America/New_York`) to confirm date handling is timezone-independent; CI runs them this way.
+It is recommended to run them with a non-UTC `TZ` (e.g. `TZ=America/New_York`) to confirm that date handling is timezone-independent; CI runs them this way.
