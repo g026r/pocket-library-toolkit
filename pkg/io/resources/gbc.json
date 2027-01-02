@@ -323,6 +323,13 @@
   },
   {
     "system": 1,
+    "name": "Legend of the River King 2 (Europe)",
+    "crc": "0xf24d010a",
+    "signature": "0xe194eb4f",
+    "magic": "0x08bb"
+  },
+  {
+    "system": 1,
     "name": "Legend of the River King 2 (USA)",
     "crc": "0x840fd525",
     "signature": "0xb7e19329",

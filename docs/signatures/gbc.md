@@ -276,6 +276,12 @@
 - Signature: `0xbb5e9bee`
 - Magic Number: `0x08b2`
 
+## Legend of the River King 2 (Europe)
+
+- CRC32: `0xf24d010a`
+- Signature: `0xe194eb4f`
+- Magic Number: `0x08bb`
+
 ## Legend of the River King 2 (USA)
 
 - CRC32: `0x840fd525`
