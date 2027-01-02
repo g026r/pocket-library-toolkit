@@ -19,7 +19,7 @@ jobs:
 
     strategy:
       matrix:
-        node-version: [24.x]
+        node-version: [26.x]
         # See supported Node.js release schedule at https://nodejs.org/en/about/releases/
 
     steps:
@@ -28,6 +28,18 @@ jobs:
       uses: actions/setup-node@v7
       with:
         node-version: ${{ matrix.node-version }}
-    - name: Test
+    - name: Test Binary Parsing
       working-directory: ./web
+      env:
+        TZ: America/New_York
       run: node pocket-binary.test.js
+    - name: Test Thumbnail Parsing
+      working-directory: ./web
+      env:
+        TZ: America/New_York
+      run: node pocket-thumbnail.test.js
+    - name: Test Web App Logic
+      working-directory: ./web
+      env:
+        TZ: America/New_York
+      run: node app.test.js

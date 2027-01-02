@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pocket Library Editor</title>
     <link rel="stylesheet" href="styles.css">
+    <link rel="icon" type="image/png" href="favicon.png">
 </head>
 <body>
     <div class="container">
@@ -16,7 +17,8 @@
         <div class="upload-section" id="uploadSection">
             <div class="file-upload-area" id="fileUploadArea">
                 <div class="upload-icon">📁</div>
-                <p>Drag & drop list.bin and playtimes.bin files here or</p>
+                <!-- <p>Drag & drop the <strong>System</strong> directory (or list.bin, playtimes.bin, and *_thumbs.bin files) here or </p>
+
                 <div class="file-inputs">
                     <label class="file-input-label">
                         <input type="file" id="listBinInput" accept=".bin" class="file-input">
@@ -26,7 +28,12 @@
                         <input type="file" id="playtimesBinInput" accept=".bin" class="file-input">
                         <span>Select playtimes.bin</span>
                     </label>
+                    <label class="file-input-label">
+                        <input type="file" id="thumbsBinInput" accept=".bin" multiple class="file-input">
+                        <span>Select thumbs.bin</span>
+                    </label>
                 </div>
+                -->
                 <div class="status" id="uploadStatus">Waiting for files...</div>
             </div>
 
@@ -56,11 +63,11 @@
                 <table class="library-table">
                     <thead>
                         <tr>
-                            <th>Game Name</th>
+                            <th colspan="2">Game</th>
                             <th>System</th>
-                            <th>Signature</th>
                             <th>CRC32</th>
                             <th>Playtime</th>
+                            <th>Date Added</th>
                             <th>Action</th>
                         </tr>
                     </thead>
@@ -77,9 +84,9 @@
             <div class="export-section" id="exportSection" style="display: none;">
                 <h3>Export Updated Files</h3>
                 <div class="export-buttons">
-                    <button id="downloadListBin" class="export-btn primary">Download list.bin</button>
-                    <button id="downloadPlaytimesBin" class="export-btn primary">Download playtimes.bin</button>
-                    <button id="downloadBoth" class="export-btn secondary">Download Both</button>
+                    <!-- button id="downloadListBin" class="export-btn primary">Download list.bin</button>
+                    <button id="downloadPlaytimesBin" class="export-btn primary">Download playtimes.bin</button -->
+                    <button id="downloadBoth" class="export-btn primary"><!-- class="export-btn secondary"-->Download<!-- Both--></button>
                 </div>
             </div>
         </div>
@@ -87,7 +94,7 @@
         <div class="edit-modal" id="editModal">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h3>Edit Game Name</h3>
+                    <h3>Edit Entry</h3>
                     <button class="close-modal" id="closeModal">×</button>
                 </div>
                 <div class="modal-body">
@@ -95,7 +102,10 @@
                     <input type="text" id="editGameName" maxlength="255">
                     <label for="editPlaytime" style="margin-top: 1rem;">Playtime (seconds):</label>
                     <input type="number" id="editPlaytime" min="0" max="67108863">
-                    <small style="color: #64748b; display: block; margin-top: 0.25rem;">Max storable playtime is ~1863 hours (67108863 seconds).</small>
+                    <small style="color: #64748b; display: block; margin-top: 0.25rem;">Max storable playtime is ~18,641 hours (67,108,863 seconds).</small>
+                    <label for="editDateAdded" style="margin-top: 1rem;">Date Added:</label>
+                    <input type="text" id="editDateAdded" maxlength="19" placeholder="YYYY-MM-DD HH:mm:ss">
+                    <small style="color: #64748b; display: block; margin-top: 0.25rem;">Format YYYY-MM-DD HH:mm:ss (24-hour). Seconds may be omitted. Earliest 1970-01-01 00:00:00, latest 2106-02-07 06:28:15.</small>
                 </div>
                 <div class="modal-footer">
                     <button class="cancel-btn" id="cancelEdit">Cancel</button>
@@ -103,8 +113,13 @@
                 </div>
             </div>
         </div>
-    </div>
 
+        <footer>
+            <p>Pocket Library Editor is provided without any warranty. Use at your own risk & remember to backup your files before overwriting.</p>
+            <p>You can check out the source code <a href="https://github.com/g026r/pocket-library-toolkit">here.</a></p>
+        </footer>
+    </div>
+    <script src="pocket-thumbnail.js"></script>
     <script src="pocket-binary.js"></script>
     <script src="app.js"></script>
 </body>

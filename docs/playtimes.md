@@ -43,6 +43,9 @@ to the first byte being both part of the time & an indicator of the entry's syst
 to allow for the possibility of two games on different systems having a signature collision. But since the only known
 occurrence of cross-system collision involves Game Gear & Sega Master System, it's likely mostly theoretical.
 
+The Pocket's firmware does appear to have overflow protection for this field, and if it is set to `0x03FFFFFF` no further playtime
+will be recorded for that cartridge.
+
 To determine the actual playtime, subtract the following from the total based on the system the entry corresponds to:
 
 * GB: `0x00000000`

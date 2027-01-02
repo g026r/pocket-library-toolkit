@@ -68,6 +68,21 @@ header p {
     opacity: 0.9;
 }
 
+footer {
+    text-align: center;
+    margin-top: 3rem;
+    color: white;
+}
+
+footer p {
+    font-size: 0.8rem;
+    opacity: 0.9;
+}
+
+footer a {
+    color: white;
+}
+
 /* Upload Section */
 .upload-section {
     background: var(--surface);
@@ -318,6 +333,30 @@ header p {
     font-weight: 500;
     text-transform: uppercase;
     letter-spacing: 0.5px;
+}
+
+/* Thumbnail Styles */
+.game-thumb {
+    width: 44px;
+    height: 40px;
+    object-fit: contain;
+    border-radius: 4px;
+    border: 1px solid var(--border-color);
+    background: #000;
+    display: block;
+}
+
+.game-thumb-placeholder {
+    width: 44px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    border: 1px solid var(--border-color);
+    background: var(--background);
+    font-size: 1.2rem;
+    color: var(--text-secondary);
 }
 
 .action-btn {
